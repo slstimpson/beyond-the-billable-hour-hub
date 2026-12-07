@@ -107,6 +107,7 @@
 <script type="module">
 import { chrome, bind, figure, fmt, round, isDemo, recall, setupReport, emptyState, groupedBars, PALETTE } from './assets/ui.js?v=7';
 import { bonusComparison } from './assets/calc.js?v=7';
+import { plainBox, plainBonus } from './assets/plain.js?v=1';
 
 chrome('bonus.html');
 
@@ -138,7 +139,8 @@ function render(values) {
     ${figure({ label: 'The hours scheme pays most to', value: esc(r.favouredByHours), note: 'Whoever recorded the most time', headline: true })}
     ${figure({ label: 'The contribution scheme pays most to', value: esc(r.favouredByContribution), note: 'Whoever left the most after cost' })}
     ${figure({ label: 'Do the schemes agree?', value: r.people.length < 2 ? '—' : (r.schemesDisagree ? 'No' : 'Yes'), note: r.schemesDisagree ? 'They reward opposite behaviour on the same work' : '' })}
-  </div>`;
+  </div>
+  ${plainBox(plainBonus(r))}`;
   document.getElementById('detail').hidden = false;
   document.getElementById('table').innerHTML = `<table>
     <thead><tr><th>Attorney</th><th>Hours recorded</th><th>Matter contribution</th><th>Hours scheme</th><th>Contribution scheme</th></tr></thead>

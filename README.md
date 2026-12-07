@@ -52,7 +52,7 @@ Opening `index.html` directly from the file system will not work, because the pa
 ## Tests
 
 ```bash
-npm test          # or: node --test tests/calc.test.mjs
+npm test          # runs tests/calc.test.mjs and tests/plain.test.mjs
 ```
 
 49 tests, no dependencies, Node 18 or later. They cover the paper's figures, division by zero, negative and empty inputs, and the rule that the diagnostic produces no score and no verdict on financial health.
@@ -65,6 +65,7 @@ A browser pass lives outside this repository: it loads all fourteen pages at 390
 index.html, check.html, ...   one file per tool, each standalone
 assets/calc.js                every formula, pure functions, no DOM
 assets/ui.js                  page chrome, input binding, SVG charts, printing
+assets/plain.js               "In plain words": each calculator's result as sentences, built by fixed rules
 assets/styles.css             the whole design, mobile first
 paper/                        the Working Guide, the conference paper, and the staged fee clause as .docx and .pdf
 qr/                           QR assets for the keynote slide

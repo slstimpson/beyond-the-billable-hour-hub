@@ -158,6 +158,7 @@
 <script type="module">
 import { chrome, bind, figure, workings, fmt, pct, round, isDemo, recall, setupReport, emptyState, toNumber } from './assets/ui.js?v=7';
 import { stagePrice } from './assets/calc.js?v=7';
+import { plainBox, plainStage } from './assets/plain.js?v=1';
 
 chrome('stage.html');
 
@@ -198,6 +199,7 @@ function render(values) {
     ${figure({ label: 'Left after cost', value: fmt(r.contribution), note: r.margin === null ? '' : `${pct(r.margin)} of the price`, tone: r.contribution === null ? '' : (r.contribution < 0 ? 'neg' : 'pos') })}
     ${figure({ label: 'Hours the price covers', value: r.hoursCovered === null ? '—' : String(round(r.hoursCovered, 1)), note: 'At the cost per hour of this stage' })}
   </div>
+  ${plainBox(plainStage(r))}
   ${workings([
     ...r.tasks.map((t) => `${esc(t.label) || 'Task'}: ${round(t.hours, 1)} hours x ${fmt(t.rate)} = ${fmt(t.cost)}`),
     r.allowanceHours ? `Allowance for uncertainty: ${round(r.allowanceHours, 1)} hours x ${fmt(r.blendedRate)} = ${fmt(r.allowanceHours * r.blendedRate)}` : 'No hours allowed for uncertainty',

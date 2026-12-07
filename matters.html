@@ -76,6 +76,7 @@
 <script type="module">
 import { chrome, figure, fmt, pct, round, isDemo, recall, saveReport, collectFigures, emptyState, horizontalBars, copyToClipboard, toNumber } from './assets/ui.js?v=7';
 import { matterReview } from './assets/calc.js?v=7';
+import { plainBox, plainMatters } from './assets/plain.js?v=1';
 
 chrome('matters.html');
 
@@ -122,7 +123,8 @@ function render() {
     ${figure({ label: 'Matter contribution margin', value: pct(r.overallMargin), note: 'Contribution as a share of fees collected' })}
     ${figure({ label: 'Collected per hour recorded', value: fmt(r.averageCollectedPerHour), note: `Against a cost of ${fmt(toNumber(input.costPerHour))} an hour` })}
     ${figure({ label: 'Hours the average fee covers', value: r.breakEvenHours === null ? '—' : String(round(r.breakEvenHours, 1)), note: 'Beyond this, a matter at the average fee is done below cost' })}
-  </div>`;
+  </div>
+  ${plainBox(plainMatters(r, input.costPerHour))}`;
 
   document.getElementById('detail').hidden = false;
   document.getElementById('table').innerHTML = `<table>

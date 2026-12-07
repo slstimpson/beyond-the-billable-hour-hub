@@ -136,6 +136,7 @@
 <script type="module">
 import { chrome, bind, writeFields, figure, workings, groupedBars, fmt, pct, isDemo, recall, PALETTE , setupReport, emptyState, blank } from './assets/ui.js?v=7';
 import { feeArchitecture, PAPER_PRESETS } from './assets/calc.js?v=7';
+import { plainBox, plainFees } from './assets/plain.js?v=1';
 
 chrome('fees.html');
 
@@ -191,7 +192,8 @@ function render(values) {
       ${figure({ label: 'Fixed fee contribution, on estimate', value: fmt(onEstimate.contribution.fixed), note: `Margin ${pct(onEstimate.margin.fixed)}`, tone: onEstimate.contribution.fixed < 0 ? 'neg' : '' })}
       ${figure({ label: 'Fixed fee contribution, 50% overrun', value: fmt(worst.contribution.fixed), note: 'The firm carries the overrun', tone: worst.contribution.fixed < 0 ? 'neg' : '' })}
       ${figure({ label: 'Capped fee contribution, 50% overrun', value: fmt(worst.contribution.capped), note: 'A cap protects the client and cuts your contribution', tone: worst.contribution.capped < 0 ? 'neg' : '' })}
-    </div>`;
+    </div>
+    ${plainBox(plainFees(r))}`;
 
   const feeRows = r.scenarios.map((s) => ({ label: s.label.replace(/ \(.*\)/, ''), values: s.fees }));
   const contRows = r.scenarios.map((s) => ({ label: s.label.replace(/ \(.*\)/, ''), values: s.contribution }));

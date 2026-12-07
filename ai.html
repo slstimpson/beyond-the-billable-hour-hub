@@ -142,6 +142,7 @@
 <script type="module">
 import { chrome, bind, writeFields, figure, workings, horizontalBars, fmt, pct, round, isDemo, PALETTE , setupReport, emptyState, blank } from './assets/ui.js?v=7';
 import { aiEconomics, aiSensitivity, PAPER_PRESETS } from './assets/calc.js?v=7';
+import { plainBox, plainAi } from './assets/plain.js?v=1';
 
 chrome('ai.html');
 const form = document.getElementById('inputs');
@@ -171,7 +172,8 @@ function render(values) {
       ${figure({ label: 'Collected per additional hour', value: fmt(r.collectedPerHour), note: 'Your rate after realisation and collection' })}
       ${figure({ label: 'Break-even redeployment', value: pct(r.breakEvenRedeployment, 1), note: 'Share of released hours that must become collected fees' })}
       ${figure({ label: `At ${share}% redeployed, fixed fees`, value: fmt(r.fixedAtRedeployment), note: 'Monthly contribution after the tool', tone: r.fixedAtRedeployment < 0 ? 'neg' : 'pos' })}
-    </div>`;
+    </div>
+    ${plainBox(plainAi(values, r))}`;
 
   document.getElementById('compareChart').innerHTML = horizontalBars([
     { label: 'Fixed fee, fully redeployed', value: r.fixedFullyRedeployed, colour: PALETTE.fixed },
