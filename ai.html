@@ -26,8 +26,12 @@
       <fieldset>
         <legend>The work</legend>
         <div class="field">
-          <label for="tasks">Recurring tasks a month
-            <span class="hint">One kind of work you do repeatedly</span></label>
+          <label for="taskName">The task
+            <span class="hint">One kind of work you do repeatedly. Name it in your own words.</span></label>
+          <input type="text" id="taskName" data-field="taskName" maxlength="60" placeholder="For example, drafting a defence">
+        </div>
+        <div class="field">
+          <label for="tasks">How many times a month you do it</label>
           <input type="number" id="tasks" data-field="tasks" inputmode="numeric" min="0" step="1">
         </div>
         <div class="field">
@@ -146,7 +150,7 @@ function render(values) {
   const nothing = blank(values.tasks) || blank(values.baselineHours) || blank(values.hourlyRate);
   if (nothing) {
     document.getElementById('summary').innerHTML = emptyState(
-      'Enter one kind of recurring work and what an hour of it earns.',
+      'Name one kind of recurring work, say how often you do it and what an hour of it earns.',
       'You will see how many hours a tool releases and what share of them must become paid work before it has earned its keep. Show the paper’s example to see the arithmetic on a drafting task.');
     document.getElementById('compareChart').innerHTML = '';
     document.getElementById('sensitivityTable').innerHTML = '';
@@ -155,10 +159,14 @@ function render(values) {
   }
   const r = aiEconomics(values);
   const share = Math.round((values.redeployment ?? 50));
+  const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const name = esc(String(values.taskName || '').trim());
+  const perTask = `down from ${round(values.baselineHours || 0, 2)}h to ${round(r.hoursWithAI, 2)}h each`;
+  const releasedNote = name ? `${name}: ${values.tasks || 0} a month, ${perTask}` : `${values.tasks || 0} tasks, ${perTask}`;
 
   document.getElementById('summary').innerHTML = `
     <div class="figures">
-      ${figure({ label: 'Hours released each month', value: round(r.hoursReleased, 1), note: `${values.tasks || 0} tasks, down from ${round(values.baselineHours || 0, 2)}h to ${round(r.hoursWithAI, 2)}h each`, headline: true })}
+      ${figure({ label: 'Hours released each month', value: round(r.hoursReleased, 1), note: releasedNote, headline: true })}
       ${figure({ label: 'The tool costs a month', value: fmt(r.techCost), note: 'Subscription plus a share of set-up' })}
       ${figure({ label: 'Collected per additional hour', value: fmt(r.collectedPerHour), note: 'Your rate after realisation and collection' })}
       ${figure({ label: 'Break-even redeployment', value: pct(r.breakEvenRedeployment, 1), note: 'Share of released hours that must become collected fees' })}
@@ -196,7 +204,7 @@ bind(form, (values) => { render(values); updateReport(); });
 document.getElementById('loadPreset').addEventListener('click', () => {
   const p = PAPER_PRESETS.ai;
   writeFields(form, {
-    tasks: p.tasks, baselineHours: p.baselineHours, draftMinutes: p.draftMinutes, reviewMinutes: p.reviewMinutes,
+    taskName: 'Recurring drafting tasks', tasks: p.tasks, baselineHours: p.baselineHours, draftMinutes: p.draftMinutes, reviewMinutes: p.reviewMinutes,
     subscription: p.subscription, setup: p.setup, setupMonths: p.setupMonths,
     hourlyRate: p.hourlyRate, realisation: 85, collection: 92, redeployment: 50, extraCostPerHour: 0
   });
