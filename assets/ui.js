@@ -80,12 +80,20 @@ export function readFields(root) {
   return out;
 }
 
+/* A slider shows its value beside its label. Keep the two in step. */
+function syncRange(el) {
+  if (el.type !== 'range' || !el.dataset.output) return;
+  const out = document.getElementById(el.dataset.output);
+  if (out) out.textContent = el.dataset.outputFormat === 'percent' ? `${el.value}%` : el.value;
+}
+
 export function writeFields(root, values) {
   root.querySelectorAll('[data-field]').forEach((el) => {
     const key = el.dataset.field;
     if (!(key in values)) return;
     if (el.type === 'checkbox') el.checked = Boolean(values[key]);
     else el.value = values[key];
+    syncRange(el);
     el.dispatchEvent(new Event('input', { bubbles: false }));
   });
 }
@@ -94,18 +102,11 @@ export function writeFields(root, values) {
 export function bind(root, onChange) {
   const run = () => onChange(readFields(root));
   root.addEventListener('input', (e) => {
-    const el = e.target;
-    if (el.type === 'range' && el.dataset.output) {
-      const out = document.getElementById(el.dataset.output);
-      if (out) out.textContent = el.dataset.outputFormat === 'percent' ? `${el.value}%` : el.value;
-    }
+    syncRange(e.target);
     run();
   });
   root.addEventListener('change', run);
-  root.querySelectorAll('input[type="range"][data-output]').forEach((el) => {
-    const out = document.getElementById(el.dataset.output);
-    if (out) out.textContent = el.dataset.outputFormat === 'percent' ? `${el.value}%` : el.value;
-  });
+  root.querySelectorAll('input[type="range"][data-output]').forEach(syncRange);
   run();
 }
 
@@ -316,7 +317,7 @@ export function fieldLabelText(el) {
 }
 
 function fieldValueText(el) {
-  if (el.type === 'range') return `${el.value}%`;
+  if (el.type === 'range') return el.dataset.outputFormat === 'percent' ? `${el.value}%` : String(el.value);
   if (el.tagName === 'SELECT') return el.options[el.selectedIndex] ? el.options[el.selectedIndex].text : el.value;
   if (el.value === '') return '\u2014';
   const n = toNumber(el.value, NaN);
@@ -429,7 +430,11 @@ export function saveReport(title, figures, href) {
   const page = href || window.location.pathname.split('/').pop() || 'index.html';
   const clean = (figures || []).filter((f) => f && f.label && f.value && f.value !== '\u2014');
   if (clean.length === 0) delete reports[page];
-  else reports[page] = { title, figures: clean.map((f) => ({ label: f.label.trim(), value: f.value.trim() })) };
+  else {
+    const said = document.querySelector('.plain-words h2 + p strong');
+    reports[page] = { title, figures: clean.map((f) => ({ label: f.label.trim(), value: f.value.trim() })) };
+    if (said && said.textContent.trim()) reports[page].verdict = said.textContent.trim();
+  }
   remember('reports', reports);
 }
 

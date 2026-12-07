@@ -37,12 +37,13 @@
 </main>
 
 <script type="module">
-import { chrome, recall, forgetAll, copyToClipboard, emptyState } from './assets/ui.js?v=7';
+import { chrome, recall, forgetAll, copyToClipboard, emptyState } from './assets/ui.js?v=8';
 
 chrome('summary.html');
 
 const ORDER = ['cost-per-hour.html', 'matters.html', 'stage.html', 'fees.html', 'cash-flow.html', 'ai.html', 'bonus.html', 'scorecard.html'];
 const body = document.getElementById('body');
+const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let plain = '';
 
 function draw() {
@@ -70,9 +71,10 @@ function draw() {
     const r = reports[p];
     html += `<div class="card summary-tool">
       <h3>${r.title} <a class="no-print" href="${p}" style="font-size:.82rem;font-weight:400">Open</a></h3>
+      ${r.verdict ? `<p><strong>In plain words.</strong> ${esc(r.verdict)}</p>` : ''}
       <div class="table-scroll"><table><tbody>${r.figures.map((f) => `<tr><td style="white-space:normal">${f.label}</td><td>${f.value}</td></tr>`).join('')}</tbody></table></div>
     </div>`;
-    lines.push(r.title, ...r.figures.map((f) => `  ${f.label}: ${f.value}`), '');
+    lines.push(r.title, ...(r.verdict ? [`  In plain words: ${r.verdict}`] : []), ...r.figures.map((f) => `  ${f.label}: ${f.value}`), '');
   });
   lines.push('Illustrative estimates only. Not legal, accounting or tax advice.',
     'From "Beyond the Billable Hour", Stuart L. Stimpson, JAMBAR CLE 2026.');
